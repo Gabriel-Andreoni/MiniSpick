@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MiniSpick
 
-## Getting Started
+Aplicação web para auditoria da colheita de cana-de-açúcar. O avaliador escolhe um talhão no mapa, preenche a ficha de perdas e consulta depois os seus apontamentos. A equipe conversa em tempo real em um chat integrado.
 
-First, run the development server:
+## Funcionalidades
+
+- **Mapa de talhões:** polígonos desenhados sobre o OpenStreetMap a partir das coordenadas cadastradas.
+- **Ficha de colheita:** canas colhidas e perdidas, metros, qualidade do solo, avaliador e turno, com o indicador de perdas calculado durante o preenchimento.
+- **Apontamentos:** lista das fichas enviadas pelo usuário logado.
+- **Chat:** mensagens em tempo real, com histórico salvo no banco.
+- **Login:** autenticação com Clerk nas páginas `/spick` e `/chat`.
+
+## Tecnologias
+
+Next.js 15 (App Router e Server Actions), React 19, TypeScript, Tailwind CSS 4, Clerk, Supabase (Postgres), Ably, React Leaflet e Vitest.
+
+## Como rodar
+
+Você precisa do Node.js 22.12 ou mais recente e de contas no [Clerk](https://clerk.com), no [Supabase](https://supabase.com) e na [Ably](https://ably.com).
+
+```bash
+git clone https://github.com/Gabriel-Andreoni/MiniSpick.git
+cd MiniSpick
+npm install
+cp .env.example .env.local
+```
+
+Preencha o `.env.local`:
+
+| Variável | Uso | Vai para o navegador? |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Login | Sim |
+| `CLERK_SECRET_KEY` | Validação da sessão | Não |
+| `NEXT_PUBLIC_SUPABASE_URL` | Endereço do projeto Supabase | Sim |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Fichas e talhões | Sim |
+| `SUPABASE_SECRET_KEY` | Mensagens do chat | Não |
+| `ABLY_API_KEY` | Tokens e publicação do chat (permissões Publish e Subscribe) | Não |
+
+Nunca coloque o prefixo `NEXT_PUBLIC_` nas variáveis marcadas com "Não".
+
+### Banco de dados
+
+Execute o SQL de [`supabase/migrations`](supabase/migrations) no SQL Editor do Supabase para criar a tabela `chat_messages`.
+
+As tabelas `Ficha` e `Coords` são anteriores às migrações e ainda não têm um arquivo SQL aqui. O código usa estas colunas:
+
+- `Ficha`: `id`, `created_at`, `canas_colhidas`, `canas_perdidas`, `metros_colhidos`, `qualidade_solo`, `avaliador`, `turno`, `coords_id`, `porcentagemCanas`, `userID`
+- `Coords`: `id`, `coords` (JSON com uma lista de pares `[longitude, latitude]`)
+
+Depois, inicie o projeto e abra [http://localhost:3000](http://localhost:3000):
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Comandos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm start` | Executa o build |
+| `npm test` | Testes automatizados |
+| `npm run lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Como o chat funciona
 
-## Learn More
+1. O navegador pede um token em `/api/ably/token`. A rota responde apenas a usuários logados no Clerk, com um token de uma hora que só permite escutar o canal do chat.
+2. Ao enviar, a Server Action `sendMessage` identifica o autor pelo Clerk, grava a mensagem no Supabase e a publica na Ably.
+3. Ao abrir a página ou voltar de uma queda de conexão, o chat busca as últimas 50 mensagens.
 
-To learn more about Next.js, take a look at the following resources:
+A chave da Ably fica no servidor, e o autor não pode ser forjado pelo navegador. A tabela `chat_messages` tem RLS ativo e nenhuma política, então a chave pública do Supabase não dá acesso a ela.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estrutura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+  actions/      Server Actions (fichas, talhões e mensagens)
+  api/          Rota que gera o token da Ably
+  chat/         Página do chat
+  components/   Componentes da interface
+  lib/          Clientes do Supabase e da Ably
+  spick/        Página do mapa
+supabase/       Migrações SQL
+tests/          Testes com Vitest
+```
 
-## Deploy on Vercel
+## Licença
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)

@@ -1,6 +1,7 @@
 "use server";
 
 import { getSupabaseAdmin } from "../lib/supabaseAdmin";
+import { parseCoords } from "../lib/validation";
 import { auth } from "@clerk/nextjs/server";
 
 export async function createCoords(formData: FormData) {
@@ -10,16 +11,12 @@ export async function createCoords(formData: FormData) {
         throw new Error("Usuário não autenticado")
     }
 
-    const coords = formData.get('coords');
-
-    if(typeof coords !== 'string') {
-        throw new Error('Coordenadas inválidas.');
-    }
+    const coords = parseCoords(formData.get('coords'));
 
     const {error} = await getSupabaseAdmin()
         .from('Coords')
         .insert([
-            {coords: JSON.parse(coords)}
+            {coords}
         ]);
 
     

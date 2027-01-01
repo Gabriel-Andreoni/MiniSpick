@@ -1,8 +1,9 @@
 import { CreateFicha } from "@/app/actions/createFicha";
 import { Select } from "../Select";
 import { Statistics } from "../Statistics";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { useFicha } from "@/app/context/FichaContext";
+import { parseFichaNumeros } from "@/app/lib/validation";
 
 export function FichaForm() {
     const [canasPerdidas, setCanasPerdidas] = useState<string>('');
@@ -10,21 +11,44 @@ export function FichaForm() {
     const [metrosColhidos, setMetrosColhidos] = useState<string>('');
     const [avaliador, setAvaliador] = useState<string>('');
     const [turno, setTurno] = useState<string>('');
+    const [erro, setErro] = useState<string>('');
     const {coordID, porcentagemCanas, setPorcentagemCanas} = useFicha();
-    
+
+    // onSubmit, e não action: o React limpa o formulário depois de uma action,
+    // e o avaliador perderia o que digitou a cada erro.
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const formData = new FormData(form);
+      formData.append("coord_id", JSON.stringify(coordID));
+      formData.append("porcentagemCanas", String(porcentagemCanas));
+
+      try {
+        parseFichaNumeros(formData);
+      } catch (error) {
+        setErro((error as Error).message);
+        return;
+      }
+
+      setErro('');
+
+      try {
+        await CreateFicha(formData);
+      } catch {
+        setErro("Não foi possível salvar a ficha. Tente novamente.");
+        return;
+      }
+
+      form.reset();
+      setPorcentagemCanas(0);
+    }
+
   return (
     <div className="w-full flex">
       <form
         className="w-6/12 h-full flex flex-wrap justify-center items-center gap-2 p-4 bg-white/10"
-        action={async (formData: FormData) => {
-          formData.append("coord_id", JSON.stringify(coordID));
-          formData.append("porcentagemCanas", String(porcentagemCanas))
-
-
-          await CreateFicha(formData);
-
-          setPorcentagemCanas(0);
-        }}
+        onSubmit={handleSubmit}
       >
         <div className="w-2/5 flex flex-col gap-2">
           <label htmlFor="qnt-cana" className="font-bold text-[#3ECF8E]">
@@ -71,7 +95,7 @@ export function FichaForm() {
 
         <div className="w-2/5 flex flex-col gap-2">
           <label htmlFor="avaliador" className="font-bold text-[#3ECF8E]">
-            Avalidor
+            Avaliador
           </label>
           <input
             className="w-full p-4 border border-[#3ECF8E] rounded-lg text-white font-bold outline-none"
@@ -92,6 +116,12 @@ export function FichaForm() {
             onChange={(e) => setTurno(e.target.value)}
           />
         </div>
+
+        {erro && (
+          <p role="alert" className="w-full text-center text-red-400">
+            {erro}
+          </p>
+        )}
 
         <button className="w-[350px] mt-4 p-4 border border-[#3ECF8E] text-white rounded-lg cursor-pointer bg-[#3ecf8e1a] transition-all hover:bg-[#3ecf8e34]">
           Salvar

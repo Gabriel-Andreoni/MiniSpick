@@ -32,20 +32,26 @@ Preencha o `.env.local`:
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Login | Sim |
 | `CLERK_SECRET_KEY` | Validação da sessão | Não |
 | `NEXT_PUBLIC_SUPABASE_URL` | Endereço do projeto Supabase | Sim |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Fichas e talhões | Sim |
-| `SUPABASE_SECRET_KEY` | Mensagens do chat | Não |
+| `SUPABASE_SECRET_KEY` | Fichas, talhões e mensagens | Não |
 | `ABLY_API_KEY` | Tokens e publicação do chat (permissões Publish e Subscribe) | Não |
 
 Nunca coloque o prefixo `NEXT_PUBLIC_` nas variáveis marcadas com "Não".
 
 ### Banco de dados
 
-Execute o SQL de [`supabase/migrations`](supabase/migrations) no SQL Editor do Supabase para criar a tabela `chat_messages`.
+Em um projeto Supabase novo, cole [`supabase/migrations/20270101190000_create_schema.sql`](supabase/migrations/20270101190000_create_schema.sql) no SQL Editor e execute uma vez. Ele cria três tabelas:
 
-As tabelas `Ficha` e `Coords` são anteriores às migrações e ainda não têm um arquivo SQL aqui. O código usa estas colunas:
+- `Coords`: talhões do mapa
+- `Ficha`: fichas de colheita, cada uma ligada a um talhão e a um usuário
+- `chat_messages`: histórico do chat
 
-- `Ficha`: `id`, `created_at`, `canas_colhidas`, `canas_perdidas`, `metros_colhidos`, `qualidade_solo`, `avaliador`, `turno`, `coords_id`, `porcentagemCanas`, `userID`
-- `Coords`: `id`, `coords` (JSON com uma lista de pares `[longitude, latitude]`)
+As três têm RLS ativo e nenhuma política. Só o servidor as acessa, depois de verificar o login no Clerk.
+
+O banco começa sem talhões. Cadastre o primeiro em **Criar Talhão**, no menu do mapa, com uma lista de pares `[longitude, latitude]`:
+
+```json
+[[-47.7414, -22.7565], [-47.7394, -22.7565], [-47.7394, -22.7582], [-47.7414, -22.7582]]
+```
 
 Depois, inicie o projeto e abra [http://localhost:3000](http://localhost:3000):
 
@@ -69,7 +75,7 @@ npm run dev
 2. Ao enviar, a Server Action `sendMessage` identifica o autor pelo Clerk, grava a mensagem no Supabase e a publica na Ably.
 3. Ao abrir a página ou voltar de uma queda de conexão, o chat busca as últimas 50 mensagens.
 
-A chave da Ably fica no servidor, e o autor não pode ser forjado pelo navegador. A tabela `chat_messages` tem RLS ativo e nenhuma política, então a chave pública do Supabase não dá acesso a ela.
+A chave da Ably fica no servidor, e o autor não pode ser forjado pelo navegador.
 
 ## Estrutura
 

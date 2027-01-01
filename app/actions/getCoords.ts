@@ -1,7 +1,16 @@
-import { supabase } from "../lib/supabase";
+"use server"
+
+import { getSupabaseAdmin } from "../lib/supabaseAdmin";
+import { auth } from "@clerk/nextjs/server";
 
 export async function GetCoords() {
-   const {data, error} = await supabase
+   const { userId } = await auth();
+
+   if(!userId) {
+    throw new Error("Usuário não autenticado");
+   }
+
+   const {data, error} = await getSupabaseAdmin()
    .from("Coords")
    .select("*");
    

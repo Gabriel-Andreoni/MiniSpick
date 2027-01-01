@@ -8,7 +8,9 @@ const { auth, from, insert, select } = vi.hoisted(() => ({
 }));
 
 vi.mock("@clerk/nextjs/server", () => ({ auth }));
-vi.mock("@/app/lib/supabase", () => ({ supabase: { from } }));
+vi.mock("@/app/lib/supabaseAdmin", () => ({
+  getSupabaseAdmin: () => ({ from }),
+}));
 
 import { CreateFicha } from "@/app/actions/createFicha";
 
@@ -82,6 +84,13 @@ describe("CreateFicha", () => {
     await expect(
       CreateFicha(fichaForm({ "metros-colhidos": null }))
     ).rejects.toThrow("Campo não pode ser vazio");
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("recusa quem não está logado e não grava nada", async () => {
+    auth.mockResolvedValue({ userId: null });
+
+    await expect(CreateFicha(fichaForm())).rejects.toThrow("não autenticado");
     expect(from).not.toHaveBeenCalled();
   });
 

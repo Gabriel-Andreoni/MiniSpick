@@ -17,10 +17,13 @@ export function FichasList({ modalOpen, setModalOpen }: FichaListProps) {
   const [fichaOpen, setFichaOpen] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // O modal fica dentro do MapContainer: sem isso, o Leaflet recebe o mousedown
-  // e arrasta o mapa por trás do modal.
+  // O modal fica dentro do MapContainer: sem isso, o Leaflet recebe os eventos
+  // do mouse e arrasta ou dá zoom no mapa por trás do modal.
   useEffect(() => {
-    if (modalRef.current) L.DomEvent.disableClickPropagation(modalRef.current);
+    if (!modalRef.current) return;
+
+    L.DomEvent.disableClickPropagation(modalRef.current);
+    L.DomEvent.disableScrollPropagation(modalRef.current);
   }, []);
 
   return (

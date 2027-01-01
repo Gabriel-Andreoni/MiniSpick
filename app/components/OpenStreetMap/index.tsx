@@ -44,7 +44,7 @@ export default function OpenStreetMap() {
 
   useEffect(() => {
     async function fetchData() {
-      let coords = await GetCoords();
+      const coords = await GetCoords();
       const formattedCoords = coords.map((item) => ({
         coords: item.coords.map(([lng, lat]: [number, number]) => [
           lat,

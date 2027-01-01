@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import Image from "next/image";
+import Link from "next/link";
 
 import BackIcon from "./img/back.png";
 import NextIcon from "./img/next.png";
@@ -54,6 +55,12 @@ export function Menu() {
               >
                 Apontamentos
               </div>
+              <Link
+                href="/chat"
+                className="w-full p-4 bg-white/10 text-white text-center cursor-pointer transition-all hover:bg-white/20"
+              >
+                Chat
+              </Link>
             </>
           )}
         </>

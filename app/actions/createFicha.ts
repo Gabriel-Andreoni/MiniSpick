@@ -1,6 +1,6 @@
 "use server"
 
-import { supabase } from "../lib/supabase";
+import { getSupabaseAdmin } from "../lib/supabaseAdmin";
 import { auth } from "@clerk/nextjs/server";
 
 export async function CreateFicha(formData: FormData) {
@@ -13,12 +13,16 @@ export async function CreateFicha(formData: FormData) {
     const coords_id = formData.get("coord_id")
     const porcentagemCanas = parseFloat((formData.get("porcentagemCanas")?.toString() || "0").replace(',', '.'))
     const { userId } = await auth();
-    
+
+    if(!userId) {
+        throw new Error("Usuário não autenticado")
+    }
+
     if(typeof metros_colhidos !== 'string') {
         throw new Error("Campo não pode ser vazio")
     }
 
-    const {error} = await supabase
+    const {error} = await getSupabaseAdmin()
     .from("Ficha")
     .insert([
         {

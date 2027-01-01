@@ -33,7 +33,7 @@ export function Statistics({
   return (
     <div className="w-6/12 h-full p-12 bg-white/10">
       <div className="w-full">
-        <span className="text-white text-xl">Porcentagem de Canas Peridas</span>
+        <span className="text-white text-xl">Porcentagem de Canas Perdidas</span>
         <h1 className="font-bold text-white text-8xl">
           {porcentagemCanas + '%'}
         </h1>
@@ -45,7 +45,7 @@ export function Statistics({
         </div>
 
         <div>
-          <span className="text-white text-xl">Canas Peridas</span>
+          <span className="text-white text-xl">Canas Perdidas</span>
           <h1 className="font-bold text-white text-3xl">{canasPerdidas}</h1>
         </div>
 

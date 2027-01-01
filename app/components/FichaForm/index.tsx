@@ -95,7 +95,7 @@ export function FichaForm() {
 
         <div className="w-2/5 flex flex-col gap-2">
           <label htmlFor="avaliador" className="font-bold text-[#3ECF8E]">
-            Avalidor
+            Avaliador
           </label>
           <input
             className="w-full p-4 border border-[#3ECF8E] rounded-lg text-white font-bold outline-none"

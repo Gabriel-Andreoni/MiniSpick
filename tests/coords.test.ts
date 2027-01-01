@@ -18,9 +18,9 @@ import { GetCoords } from "@/app/actions/getCoords";
 
 const coords = [[-47.74, -22.75], [-47.73, -22.75], [-47.73, -22.76]];
 
-function coordsForm() {
+function coordsForm(texto = JSON.stringify(coords)) {
   const formData = new FormData();
-  formData.append("coords", JSON.stringify(coords));
+  formData.append("coords", texto);
   return formData;
 }
 
@@ -35,6 +35,29 @@ it("grava o talhão como lista de coordenadas", async () => {
 
   expect(from).toHaveBeenCalledWith("Coords");
   expect(insert).toHaveBeenCalledWith([{ coords }]);
+});
+
+it("aceita o último ponto igual ao primeiro, como no geojson.io", async () => {
+  const fechado = [...coords, coords[0]];
+
+  await createCoords(coordsForm(JSON.stringify(fechado)));
+
+  expect(insert).toHaveBeenCalledWith([{ coords: fechado }]);
+});
+
+it.each([
+  ["texto que não é JSON", "abc"],
+  ["vazio", ""],
+  ["objeto", "{}"],
+  ["lista vazia", "[]"],
+  ["polígono aninhado", JSON.stringify([coords])],
+  ["valor em texto", '[["-47.74", -22.75], [-47.73, -22.75], [-47.73, -22.76]]'],
+  ["ponto incompleto", "[[-47.74], [-47.73, -22.75], [-47.73, -22.76]]"],
+  ["latitude fora do limite", "[[-47.74, -95], [-47.73, -22.75], [-47.73, -22.76]]"],
+  ["só dois pontos diferentes", "[[-47.74, -22.75], [-47.73, -22.75], [-47.74, -22.75]]"],
+])("rejeita coordenadas malformadas: %s", async (_nome, texto) => {
+  await expect(createCoords(coordsForm(texto))).rejects.toThrow();
+  expect(from).not.toHaveBeenCalled();
 });
 
 it("lista os talhões", async () => {

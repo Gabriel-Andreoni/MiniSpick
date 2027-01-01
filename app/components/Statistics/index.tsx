@@ -1,4 +1,5 @@
 import { useFicha } from "@/app/context/FichaContext";
+import { parseNumero } from "@/app/lib/validation";
 import { useEffect } from "react";
 
 type StatisticsProps = {
@@ -19,9 +20,9 @@ export function Statistics({
   const { setPorcentagemCanas, porcentagemCanas } = useFicha();
 
   useEffect(() => {
-    const colhidas = Number(canasColhidas);
-    const perdidas = Number(canasPerdidas);
-    const metros = Number(metrosColhidos);
+    const colhidas = parseNumero(canasColhidas || "0");
+    const perdidas = parseNumero(canasPerdidas || "0");
+    const metros = parseNumero(metrosColhidos);
 
     if(!isNaN(colhidas) && !isNaN(perdidas) && metros > 0) {
       const resultado = ((colhidas + perdidas) / metros) * 0.1;

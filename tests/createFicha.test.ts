@@ -80,10 +80,27 @@ describe("CreateFicha", () => {
     ]);
   });
 
-  it("rejeita a ficha sem o campo de metros e não grava nada", async () => {
-    await expect(
-      CreateFicha(fichaForm({ "metros-colhidos": null }))
-    ).rejects.toThrow("Campo não pode ser vazio");
+  it.each([
+    ["qnt-cana", null, "Canas colhidas"],
+    ["qnt-cana", "", "Canas colhidas"],
+    ["qnt-cana", "muitas", "Canas colhidas"],
+    ["qnt-cana", "1.200", "Canas colhidas"],
+    ["qnt-cana", "1.0", "Canas colhidas"],
+    ["canas-perdidas", "-8", "Canas perdidas"],
+    ["canas-perdidas", "8abc", "Canas perdidas"],
+    ["metros-colhidos", null, "Metros colhidos"],
+    ["metros-colhidos", "0", "Metros colhidos"],
+    ["metros-colhidos", "-50", "Metros colhidos"],
+    ["metros-colhidos", "50m", "Metros colhidos"],
+    ["metros-colhidos", "Infinity", "Metros colhidos"],
+    ["porcentagemCanas", "NaN", "Porcentagem"],
+    ["porcentagemCanas", "-1", "Porcentagem"],
+    ["coord_id", "undefined", "Talhão inválido"],
+    ["coord_id", null, "Talhão inválido"],
+  ])("rejeita %s = %j e não grava nada", async (campo, valor, mensagem) => {
+    await expect(CreateFicha(fichaForm({ [campo]: valor }))).rejects.toThrow(
+      mensagem
+    );
     expect(from).not.toHaveBeenCalled();
   });
 

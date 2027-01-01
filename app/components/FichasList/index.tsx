@@ -1,6 +1,7 @@
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 
 import Image from "next/image";
+import L from "leaflet";
 import CloseIcon from "./img/close-icon.png";
 import CanaIcon from "./img/cana-icon.png";
 
@@ -14,8 +15,17 @@ type FichaListProps = {
 
 export function FichasList({ modalOpen, setModalOpen }: FichaListProps) {
   const [fichaOpen, setFichaOpen] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  // O modal fica dentro do MapContainer: sem isso, o Leaflet recebe o mousedown
+  // e arrasta o mapa por trás do modal.
+  useEffect(() => {
+    if (modalRef.current) L.DomEvent.disableClickPropagation(modalRef.current);
+  }, []);
+
   return (
     <div
+      ref={modalRef}
       className={`w-[700px] h-[400px] bg-[#121212] rounded-lg absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all ${modalOpen ? "open" : ""
         } z-[99999] relative`}
     >

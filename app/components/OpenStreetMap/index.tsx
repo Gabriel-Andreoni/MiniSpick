@@ -142,7 +142,7 @@ export default function OpenStreetMap() {
         )}
       </MapContainer>
 
-      <div className="absolute w-fit h-fit bg-red-500"></div>
+
     </div>
   );
 }

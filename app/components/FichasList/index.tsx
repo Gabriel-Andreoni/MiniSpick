@@ -5,7 +5,6 @@ import L from "leaflet";
 import CloseIcon from "./img/close-icon.png";
 import CanaIcon from "./img/cana-icon.png";
 
-import "./FichasList.css";
 import { Ficha } from "../Ficha";
 
 type FichaListProps = {
